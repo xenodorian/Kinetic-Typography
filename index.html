@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kinetic Typography</title>
+<meta name="description" content="Kinetic typography lyric subtitles in your browser: transcribe, line up, style, animate and export.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Cinzel:wght@600&family=Creepster&family=Metal+Mania&family=Oswald:wght@500&family=Pirata+One&family=Playfair+Display:wght@700&family=Special+Elite&family=Teko:wght@500&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head><body>
+<div id="top">
+  <div class="brand">Kinetic <span>Typography</span></div>
+  <div class="seg"><button id="newBtn" title="Start an empty project">New</button><button id="openBtn" title="Open a project (.json)">Open...</button><button id="saveBtn" title="Save (Ctrl+S)">Save</button><button id="saveAsBtn" title="Save under a new name">Save as...</button></div>
+  <div class="proj" id="proj">untitled</div>
+  <div class="seg" id="mode"><button data-v="word">Word by word</button><button data-v="slide">Slide in</button><button data-v="chunk" title="Runs of plain words and each key word pop in as chunks">Chunk pop</button><button data-v="static">Static</button></div>
+  <div class="seg" id="format"><button data-v="vertical">Vertical</button><button data-v="landscape">Landscape</button></div>
+  <button class="tog" id="ui" title="Show the YouTube Shorts buttons and caption over the preview">Shorts UI</button>
+  <button class="tog" id="boxes" title="Drag on the preview to draw a no-text box, right-click a box to delete it">Draw boxes</button>
+  <div style="flex:1"></div><div id="status"></div>
+  <div class="menu"><button class="primary" id="exportBtn">Export &#9662;</button>
+    <div class="menuList" id="exportMenu">
+      <button data-export="webm">Transparent video (.webm)</button>
+      <button data-export="green">Green-screen video (.webm)</button>
+      <button data-export="png">Transparent PNG frames (.zip)</button>
+      <div class="hint" style="padding:6px 10px">Videos record in real time. PNG frames are exact and work in any editor that takes image sequences.</div>
+    </div></div>
+</div>
+<div id="main">
+  <div id="stageWrap">
+    <div id="stage"><canvas id="cv"></canvas><canvas id="ov"></canvas><div id="drop" class="hidden">Drop audio, lyrics (.txt), a picture or a project (.json)</div></div>
+    <div id="transport"><button id="play" title="Play / pause (Space)">&#9654;</button><button id="stop" class="tbtn" title="Stop and go back to the start">&#9632;</button>
+      <input type="range" id="scrub" min="0" max="60" step="0.01" value="0"><div id="time">0.00 / 0.00</div></div>
+  </div>
+  <div id="side">
+    <div class="tabs"><button id="tabLyrics" class="on">Lyrics</button><button id="tabStyle">Style</button><button id="tabSource">Source</button></div><div id="err"></div>
+    <div id="lyricsPane">
+      <div id="lines"><div class="empty">No lyrics yet. Open the <b>Source</b> tab to add the vocal and the lyrics text, then transcribe or align.</div></div>
+      <div id="insp" class="off">
+        <div class="row"><span class="k">Word</span><input type="text" id="wText"></div>
+        <div class="row"><span class="k">Starts</span><input type="number" id="wStart" step="0.01"><span class="k" style="width:auto">ends</span><input type="number" id="wEnd" step="0.01"></div>
+        <div class="row"><button class="mini" id="nudgeL">&#9664; 0.05 s earlier</button><button class="mini" id="nudgeR">0.05 s later &#9654;</button><button class="mini" id="setNow">Start here <kbd>T</kbd></button></div>
+        <div class="row"><button class="mini accent" id="mkKey" title="Or double-click the word">Key word on / off</button><button class="mini" id="autoKey">Automatic key word</button></div>
+        <div class="row"><button class="mini" id="insWord">+ Insert word after <kbd>Ins</kbd></button><button class="mini" id="delWord">Delete word <kbd>Del</kbd></button></div>
+        <div class="hint"><kbd>Space</kbd> play/pause &nbsp; click a word = playhead there &nbsp; double-click = key word &nbsp; <kbd>T</kbd> start the word now &nbsp; <kbd>&larr;</kbd><kbd>&rarr;</kbd> words &nbsp; <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo &nbsp; <kbd>Ctrl</kbd>+<kbd>S</kbd> save. Nothing is saved until you save.</div>
+      </div>
+    </div>
+    <div id="stylePane" class="pane">
+      <div class="card"><h4>Background</h4>
+        <div class="row"><span class="bgname" id="bgName">none</span><button class="mini" id="bgPick">Choose picture...</button><button class="mini" id="bgClear" title="Remove">&#10005;</button></div>
+        <div class="hint">Only for framing the preview. It is not part of the exported video.</div></div>
+      <div class="card"><h4>Basic words</h4>
+        <div class="row"><select id="sFont_small"></select><input type="color" id="sColor_small"></div>
+        <div class="row"><span class="k">Size</span><input type="range" id="sSize_small" min="40" max="220" step="2" style="flex:1"><span class="val" id="vSize_small"></span></div>
+        <div class="row"><label class="chk"><input type="checkbox" id="sCaps_small"> ALL CAPS</label></div>
+        <div class="sample" id="sample_small">Got a habit for</div></div>
+      <div class="card"><h4>Key words</h4>
+        <div class="row"><select id="sFont_key"></select><input type="color" id="sColor_key"></div>
+        <div class="row"><span class="k">Size</span><input type="range" id="sSize_key" min="80" max="420" step="4" style="flex:1"><span class="val" id="vSize_key"></span></div>
+        <div class="row"><label class="chk"><input type="checkbox" id="sCaps_key"> ALL CAPS</label></div>
+        <div class="sample" id="sample_key">havoc</div></div>
+      <div class="card"><h4>More fonts</h4>
+        <div class="row"><button class="mini" id="localFonts" title="Lists the fonts installed on this computer (the browser asks first)">Use fonts on this computer</button><button class="mini" id="fontFile">Add a font file...</button></div>
+        <div class="hint">Fonts from this computer or a file are remembered by name in the project; on another computer, add them again.</div></div>
+      <div class="card"><h4>Overall</h4>
+        <div class="row"><span class="k">Scale</span><input type="range" id="sScale" min="0.5" max="1.6" step="0.05" style="flex:1"><span class="val" id="vScale"></span></div>
+        <div class="hint">Big lines shrink by themselves to fit the free area.</div></div>
+    </div>
+    <div id="sourcePane" class="pane">
+      <div class="card"><h4>Audio</h4>
+        <div class="row"><span class="k">Vocal</span><span class="bgname" id="vocalName">none</span><button class="mini" data-audio="vocal">Choose...</button><button class="mini" data-clear="vocal" title="Remove">&#10005;</button></div>
+        <div class="row"><span class="k">Instrumental</span><span class="bgname" id="instName">none</span><button class="mini" data-audio="inst">Choose...</button><button class="mini" data-clear="inst" title="Remove">&#10005;</button></div>
+        <div class="hint">Use an isolated vocal for the best timing. The instrumental is only for listening. Audio never leaves your computer; projects remember the file names only.</div></div>
+      <div class="card"><h4>Lyrics (source of truth)</h4>
+        <div class="row"><button class="mini" id="lyrPick">Import .txt...</button><button class="mini" id="lyrFromLines" title="Copy the current subtitle lines into the box">From lines</button><button class="mini" id="lyrClear">Clear</button></div>
+        <textarea id="lyrText" placeholder="One line per subtitle line. Leave empty to use Whisper's own words."></textarea></div>
+      <div class="card"><h4>Align lyrics to the vocal (most precise)</h4>
+        <div class="row"><span class="k">Model</span><select id="faModel" style="flex:1"><option value="Xenova/wav2vec2-base-960h">wav2vec2 base (English, ~95 MB once)</option></select></div>
+        <div class="hint" style="margin:4px 0">Pronunciation hints for symbols and numbers (one per line):</div>
+        <textarea id="pronHints" style="min-height:48px" placeholder="-$1,111 = negative four ones"></textarea>
+        <div class="row"><button class="primary" id="alignBtn">Align lyrics</button></div>
+        <div class="hint">Places every word of your lyrics on the vocal, in order. Needs the lyrics text above.</div></div>
+      <div class="card"><h4>Transcribe with Whisper</h4>
+        <div class="row"><span class="k">Model</span><select id="wModel" style="flex:1">
+          <option value="onnx-community/whisper-tiny.en_timestamped">tiny.en (fast, ~70 MB)</option>
+          <option value="onnx-community/whisper-base.en_timestamped">base.en (~110 MB)</option>
+          <option value="onnx-community/whisper-base_timestamped">base, any language (~110 MB)</option>
+          <option value="onnx-community/whisper-small.en_timestamped">small.en (better, ~250 MB)</option>
+          <option value="onnx-community/whisper-small_timestamped">small, any language (~250 MB)</option></select></div>
+        <div class="row"><span class="k">Language</span><input type="text" id="wLang" value="en" style="width:80px"><span class="hint">for non-.en models</span></div>
+        <div class="row"><label class="chk"><input type="checkbox" id="snapOpt" checked> Snap word starts to the vocal</label><span class="k" style="width:auto">within</span><input type="number" id="snapWin" min="0.01" max="0.5" step="0.01" value="0.08" style="width:64px"><span class="hint">s</span></div>
+        <div class="row"><button class="primary" id="transcribeBtn">Transcribe vocal</button><button class="mini" id="realignBtn" title="Use the words Whisper already heard; only redo the lining-up with the lyrics">Line up again</button></div>
+        <div class="row"><button class="mini" id="snapBtn">Snap current words to the vocal</button></div></div>
+      <div class="card"><h4>Check timings</h4>
+        <div class="row"><button class="mini" id="auditBtn">Run check</button><button class="mini" id="auditClear">Clear</button></div>
+        <div class="hint" id="auditStatus">Flags overlaps, words out of order, very short or long words, and starts in silence or far from the voice.</div>
+        <div id="auditList"></div></div>
+      <div class="card"><div class="hint" id="jobLog">Models download from the Hugging Face Hub the first time and are cached by your browser.</div><div class="bar"><div id="jobBar"></div></div></div>
+    </div>
+  </div>
+</div>
+<input type="file" id="fileIn" hidden>
+<audio id="aud" preload="auto"></audio>
+<script type="module" src="js/app.js"></script>
+</body></html>
